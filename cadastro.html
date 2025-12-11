@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TechCall - Cadastro</title>
+  <link rel="stylesheet" href="style2.css" />
+</head>
+<body>
+  <main class="container">
+    <form id="registerForm" class="card">
+      <h1>Cadastro</h1>
+
+      <input id="nome" type="text" placeholder="Nome completo" required />
+      <input id="email" type="email" placeholder="E-mail" required />
+      <input id="senha" type="password" placeholder="Senha" required />
+      <select id="tipo" required>
+        <option value="aluno">Aluno / Professor</option>
+        <option value="admin">Administrador</option>
+      </select>
+
+      <button type="submit">Cadastrar</button>
+      <p id="msgReg" class="msg"></p>
+    </form>
+
+    <div class="links"><a href="index.html">Voltar ao login</a></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechCall - Usuário</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <script src="script.js"></script>
+  <script>
+    verificarLogin("aluno");
+  </script>
+
+  <div class="container">
+    <div class="header">
+      <span class="title">TechCall</span>
+      <button onclick="logout()" class="btn-logout" style="float:right;">Sair</button>
+    </div>
+
+    <h2>Registrar Solicitação</h2>
+
+    <form class="form" id="formSolicitacao">
+      <div class="input-group">
+        <label for="local">Local</label>
+        <input type="text" id="local" name="local" required>
+      </div>
+
+      <div class="input-group">
+        <label for="solicitacao">Tipo de Solicitação</label>
+        <select id="solicitacao" name="solicitacao" required>
+          <option value="">Selecione...</option>
+          <option value="hardware">Hardware</option>
+          <option value="software">Software</option>
+          <option value="ambiente">Estrutura</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" name="descricao" placeholder="Descreva o problema..." required>
+      </div>
+
+      <button type="submit" class="btn-enviar">Enviar</button>
+    </form>
+
+    <p id="msg" style="margin-top: 15px; font-weight: bold;"></p>
+  </div>
+
+  <script>
+    const usuario = JSON.parse(localStorage.getItem("logado"));
+    const msg = document.getElementById("msg");
+
+    if (usuario) console.log("Usuário logado:", usuario.email);
+
+    function salvarSolicitacao(local, tipo, descricao, email) {
+      const solicitacoes = JSON.parse(localStorage.getItem("solicitacoes")) || [];
+      solicitacoes.push({
+        id: solicitacoes.length + 1,
+        local,
+        tipo,
+        descricao,
+        usuario: email,
+        status: "Aberto",
+        data: new Date().toLocaleString("pt-BR")
+      });
+      localStorage.setItem("solicitacoes", JSON.stringify(solicitacoes));
+    }
+
+    document.getElementById("formSolicitacao").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const local = document.getElementById("local").value.trim();
+      const tipo = document.getElementById("solicitacao").value;
+      const descricao = document.getElementById("descricao").value.trim();
+
+      if (!local || !tipo || !descricao) {
+        msg.textContent = "Preencha todos os campos!";
+        msg.style.color = "red";
+        return;
+      }
+
+      salvarSolicitacao(local, tipo, descricao, usuario.email);
+
+      msg.textContent = "Solicitação enviada com sucesso!";
+      msg.style.color = "green";
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

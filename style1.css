@@ -1,0 +1,108 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background-color: #969696;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background-color: #ffffff;
+  padding: 50px;
+  border-radius: 20px;
+  border: 3px solid #000000;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+  text-align: center;
+  line-height: 1.5;
+  width: 500px;
+  height: 600px;
+  
+}
+
+
+.container h1 {
+  font-size: 35px;
+  font-weight: bold;
+  color: #e63946;
+}
+
+.container h2 {
+  font-size: 20px;
+  color: #333;
+  margin-top: 30px;
+}
+
+
+#loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+#loginForm input {
+  padding: 12px;
+  border: 1px solid #000;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+  margin-top: 30px;
+}
+
+#loginForm input:focus {
+  border-color: #e63946;
+  box-shadow: 0 0 5px rgba(230, 57, 70, 0.4);
+}
+
+#loginForm button {
+  background-color: #e63946;
+  color: #fff;
+  font-weight: bold;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 100px;
+}
+
+#loginForm button:hover {
+  background-color: #d62828;
+  box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+}
+
+
+.note {
+  margin-top: 25px;
+  font-size: 14px;
+  color: #555;
+}
+
+.note a {
+  color: #e63946;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.note a:hover {
+  text-decoration: underline;
+}
+
+
+footer {
+  margin-top: 50px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+

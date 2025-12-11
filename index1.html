@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechCall - Painel do Administrador</title>
+  <link rel="stylesheet" href="style3.css" />
+  <style>
+    
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+    .filtros input, .filtros select {
+      padding: 8px 12px;
+      border: 2px solid #000;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .filtros label {
+      font-weight: bold;
+    }
+    .filtros button {
+      background-color: #e63946;
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .filtros button:hover {
+      background-color: #b71c1c;
+    }
+  </style>
+</head>
+<body>
+  <script src="script.js"></script>
+  <script>verificarLogin("admin");</script>
+
+  <header>
+    <h1>TechCall - Painel Administrativo</h1>
+    <div class="admin-info">
+      Administrador | <a href="#" id="logoutLink">Sair</a>
+    </div>
+    <img src="imglogo-removebg-preview (1).png" alt="Logo" class="imgg">
+  </header>
+
+  <div class="admin-container">
+    <aside>
+      <h2>Menu</h2>
+      <ul>
+        <li><button class="menu-btn active" data-section="dashboard">🏠 Dashboard</button></li>
+        <li><button class="menu-btn" data-section="chamados">📋 Chamados</button></li>
+        <li><button class="menu-btn" data-section="usuarios">👥 Usuários</button></li>
+        <li><button class="menu-btn" data-section="relatorios">📊 Relatórios</button></li>
+      </ul>
+    </aside>
+
+    <main>
+      
+      <section id="dashboard" class="content-section active">
+        <h2>Visão Geral</h2>
+        <div class="dashboard-cards">
+          <div class="card vermelho"><h3>Chamados Abertos</h3><p id="abertos">0 aguardando atendimento</p></div>
+          <div class="card amarelo"><h3>Em Andamento</h3><p id="andamento">0 em andamento</p></div>
+          <div class="card verde"><h3>Resolvidos</h3><p id="resolvidos">0 finalizados</p></div>
+          <div class="card preto"><h3>Tempo Médio</h3><p>—</p></div>
+        </div>
+      </section>
+
+      
+      <section id="chamados" class="content-section">
+        <h2>Chamados Registrados</h2>
+
+        
+        <div class="filtros">
+          <input type="text" id="buscaInput" placeholder="Buscar por usuário, tipo ou local..." />
+          <select id="filtroStatus">
+            <option value="">Todos os status</option>
+            <option value="Aberto">Aberto</option>
+            <option value="Em Andamento">Em Andamento</option>
+            <option value="Resolvido">Resolvido</option>
+          </select>
+          <label>De:</label>
+          <input type="date" id="dataInicio">
+          <label>Até:</label>
+          <input type="date" id="dataFim">
+          <button id="btnFiltrar">Filtrar</button>
+          <button id="btnLimpar">Limpar</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuário</th>
+              <th>Local</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Status</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaChamados"></tbody>
+        </table>
+      </section>
+
+      
+      <section id="usuarios" class="content-section">
+        <h2>Usuários Cadastrados</h2>
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Tipo</th></tr></thead>
+          <tbody id="tabelaUsuarios"></tbody>
+        </table>
+      </section>
+
+      <section id="relatorios" class="content-section">
+        <h2>Relatórios</h2>
+        <ul class="relatorios-lista" id="listaRelatorios">
+          <li>📅 Total de Chamados: 0</li>
+          <li>🕒 Última atualização: —</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>© 2025 TechCall - Sistema de Chamados Técnicos</footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const menuButtons = document.querySelectorAll(".menu-btn");
+      const sections = document.querySelectorAll(".content-section");
+
+      menuButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          menuButtons.forEach(btn => btn.classList.remove("active"));
+          sections.forEach(sec => sec.classList.remove("active"));
+          button.classList.add("active");
+          document.getElementById(button.getAttribute("data-section")).classList.add("active");
+        });
+      });
+
+      document.getElementById("logoutLink").addEventListener("click", e => {
+        e.preventDefault();
+        logout();
+      });
+
+      function obterChamados() {
+        return JSON.parse(localStorage.getItem("solicitacoes")) || [];
+      }
+
+      function carregarChamados(filtroTexto = "", filtroStatus = "", dataInicio = "", dataFim = "") {
+        const chamados = obterChamados();
+        const corpo = document.getElementById("tabelaChamados");
+        corpo.innerHTML = "";
+
+        const filtrados = chamados.filter(c => {
+          const texto = filtroTexto.toLowerCase();
+          const statusOk = !filtroStatus || c.status === filtroStatus;
+          const textoOk =
+            c.usuario.toLowerCase().includes(texto) ||
+            c.local.toLowerCase().includes(texto) ||
+            c.tipo.toLowerCase().includes(texto) ||
+            c.descricao.toLowerCase().includes(texto);
+
+          const [dia, mes, ano] = c.data.split(" ")[0].split("/");
+          const dataChamado = new Date(`${ano}-${mes}-${dia}`);
+
+          const inicioOk = !dataInicio || dataChamado >= new Date(dataInicio);
+          const fimOk = !dataFim || dataChamado <= new Date(dataFim);
+
+          return textoOk && statusOk && inicioOk && fimOk;
+        });
+
+        filtrados.forEach(c => {
+          const linha = document.createElement("tr");
+          linha.innerHTML = `
+            <td>${c.id}</td>
+            <td>${c.usuario}</td>
+            <td>${c.local}</td>
+            <td>${c.tipo}</td>
+            <td>${c.descricao}</td>
+            <td>
+              <select class="statusSelect" data-id="${c.id}">
+                <option value="Aberto" ${c.status === "Aberto" ? "selected" : ""}>Aberto</option>
+                <option value="Em Andamento" ${c.status === "Em Andamento" ? "selected" : ""}>Em Andamento</option>
+                <option value="Resolvido" ${c.status === "Resolvido" ? "selected" : ""}>Resolvido</option>
+              </select>
+            </td>
+            <td>${c.data}</td>
+          `;
+          corpo.appendChild(linha);
+        });
+
+        atualizarDashboard();
+        atualizarRelatorios(filtrados.length);
+      }
+
+      document.addEventListener("change", e => {
+        if (e.target.classList.contains("statusSelect")) {
+          const id = Number(e.target.dataset.id);
+          const novoStatus = e.target.value;
+          const chamados = obterChamados();
+          const index = chamados.findIndex(c => c.id === id);
+          if (index >= 0) {
+            chamados[index].status = novoStatus;
+            localStorage.setItem("solicitacoes", JSON.stringify(chamados));
+            carregarChamados();
+          }
+        }
+      });
+
+      function carregarUsuarios() {
+        const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+        const corpo = document.getElementById("tabelaUsuarios");
+        corpo.innerHTML = usuarios.map(u => `
+          <tr><td>${u.nome}</td><td>${u.email}</td><td>${u.tipo}</td></tr>
+        `).join("");
+      }
+
+      function atualizarDashboard() {
+        const chamados = obterChamados();
+        const abertos = chamados.filter(c => c.status === "Aberto").length;
+        const andamento = chamados.filter(c => c.status === "Em Andamento").length;
+        const resolvidos = chamados.filter(c => c.status === "Resolvido").length;
+        document.getElementById("abertos").textContent = `${abertos} aguardando atendimento`;
+        document.getElementById("andamento").textContent = `${andamento} em andamento`;
+        document.getElementById("resolvidos").textContent = `${resolvidos} finalizados`;
+      }
+
+      function atualizarRelatorios(total = obterChamados().length) {
+        document.getElementById("listaRelatorios").innerHTML = `
+          <li>📅 Total de Chamados: ${total}</li>
+          <li>🕒 Última atualização: ${new Date().toLocaleString("pt-BR")}</li>
+        `;
+      }
+
+      document.getElementById("btnFiltrar").addEventListener("click", () => {
+        const texto = document.getElementById("buscaInput").value.trim();
+        const status = document.getElementById("filtroStatus").value;
+        const dataInicio = document.getElementById("dataInicio").value;
+        const dataFim = document.getElementById("dataFim").value;
+        carregarChamados(texto, status, dataInicio, dataFim);
+      });
+
+      document.getElementById("btnLimpar").addEventListener("click", () => {
+        document.getElementById("buscaInput").value = "";
+        document.getElementById("filtroStatus").value = "";
+        document.getElementById("dataInicio").value = "";
+        document.getElementById("dataFim").value = "";
+        carregarChamados();
+      });
+
+      carregarChamados();
+      carregarUsuarios();
+    });
+  </script>
+</body>
+</html>
